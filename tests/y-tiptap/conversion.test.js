@@ -191,3 +191,34 @@ export const testReplaceBoldWithCode = (_tc) => {
     'invalid ydoc state'
   )
 }
+
+export const testMarkAttrsOmittedWhenEmpty = (_tc) => {
+  const xml = new Y.XmlFragment()
+  const input = {
+    type: 'doc',
+    content: [
+      {
+        type: 'paragraph',
+        content: [
+          {
+            type: 'text',
+            marks: [
+              { type: 'strong' },
+              { type: 'link', attrs: { href: 'https://example.com', title: null } }
+            ],
+            text: 'hello'
+          }
+        ]
+      }
+    ]
+  }
+  prosemirrorJSONToYXmlFragment(/** @type {any} */ (schema), input, xml)
+  const doc = new Y.Doc()
+  doc.getMap('root').set('doc', xml)
+  const output = yXmlFragmentToProsemirrorJSON(xml)
+  const marks = output.content[0].content[0].marks
+  t.compare(JSON.parse(JSON.stringify(marks)), [
+    { type: 'link', attrs: { href: 'https://example.com', title: null } },
+    { type: 'strong' }
+  ])
+}
